@@ -44,27 +44,7 @@
    ```
    *(Opsiyonel olarak indirilen `javafx-*.jar` dosyalarını `--module-path` ile verip `--add-modules javafx.controls` ekleyebilirsiniz.)*
 4. `app.Main` sınıfını çalıştırın.
-
-## Komut Satırından (CLI) Derleme ve Çalıştırma
-
-JavaFX SDK `lib` klasörü yolunu `JAVAFX_LIB` ortam değişkenine atayın (ör. `C:\javafx-sdk-23\lib`).
-
-### Windows (PowerShell / CMD)
-
-```powershell
-mkdir out
-javac -encoding UTF-8 --module-path "%JAVAFX_LIB%" --add-modules javafx.controls -d out src\exception\*.java src\model\*.java src\util\*.java src\service\*.java src\thread\*.java src\app\*.java
-java --module-path "%JAVAFX_LIB%" --add-modules javafx.controls --enable-native-access=javafx.graphics,ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -cp out app.Main
-```
-
-### Linux / macOS
-
-```bash
-mkdir -p out
-javac -encoding UTF-8 --module-path "$JAVAFX_LIB" --add-modules javafx.controls -d out src/exception/*.java src/model/*.java src/util/*.java src/service/*.java src/thread/*.java src/app/*.java
-java --module-path "$JAVAFX_LIB" --add-modules javafx.controls --enable-native-access=javafx.graphics,ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -cp out app.Main
-```
-
+   
 ## Veri Dosyaları ve Kalıcılık
 
 - Program açılışta `data/hesaplar.csv` ve `data/islemler.csv` dosyalarını otomatik olarak okur; dosyalar mevcut değilse örnek veriler üretilir.
