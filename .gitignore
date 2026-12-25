@@ -1,0 +1,42 @@
+### Compiled class & build outputs ###
+out/
+bin/
+build/
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+
+### IntelliJ IDEA ###
+.idea/
+*.iml
+*.iws
+*.ipr
+.kotlin
+
+### Other IDEs ###
+.vscode/
+.classpath
+.project
+.settings/
+.apt_generated
+.factorypath
+.springBeans
+.sts4-cache
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### Runtime backups & logs ###
+data/yedek_islemler.csv
+*.log
+
+### OS files ###
+.DS_Store
+Thumbs.db
