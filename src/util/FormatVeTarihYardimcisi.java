@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Locale;
 
 /**
  * Tarih-saat islemleri, metin formatlama ve dogrulama araclarini iceren
@@ -75,7 +76,7 @@ public final class FormatVeTarihYardimcisi {
         if (hamIban == null || hamIban.trim().isEmpty()) {
             return "IBAN_YOK";
         }
-        String temiz = hamIban.trim().replace(" ", "").toUpperCase();
+        String temiz = hamIban.trim().replace(" ", "").toUpperCase(Locale.ROOT);
         if (temiz.length() < 8) {
             return temiz;
         }
@@ -93,14 +94,18 @@ public final class FormatVeTarihYardimcisi {
         if (dosyaAdi == null || dosyaAdi.trim().isEmpty()) {
             return "rapor" + beklenenUzanti;
         }
-        String temiz = dosyaAdi.trim().replace(" ", "_").toLowerCase();
-        int slashKonum = temiz.lastIndexOf('/');
+        String temiz = dosyaAdi.trim().replace(" ", "_").toLowerCase(Locale.ROOT);
+        int slashKonum = Math.max(temiz.lastIndexOf('/'), temiz.lastIndexOf('\\'));
         if (slashKonum != -1) {
             temiz = temiz.substring(slashKonum + 1);
         }
+        String uzanti = beklenenUzanti.toLowerCase(Locale.ROOT);
         int noktaKonum = temiz.indexOf('.');
-        if (noktaKonum == -1 || !temiz.endsWith(beklenenUzanti.toLowerCase())) {
-            temiz = temiz.contains(".") ? temiz.substring(0, temiz.lastIndexOf('.')) + beklenenUzanti : temiz + beklenenUzanti;
+        if (noktaKonum == -1 || !temiz.endsWith(uzanti)) {
+            temiz = temiz.contains(".") ? temiz.substring(0, temiz.lastIndexOf('.')) + uzanti : temiz + uzanti;
+        }
+        if (temiz.equals(uzanti) || temiz.startsWith("..")) {
+            return "rapor" + uzanti;
         }
         return temiz;
     }
@@ -122,7 +127,7 @@ public final class FormatVeTarihYardimcisi {
         }
         String temiz = metin.trim();
         char ilk = Character.toUpperCase(temiz.charAt(0));
-        return ilk + temiz.substring(1).toLowerCase();
+        return ilk + temiz.substring(1).toLowerCase(Locale.ROOT);
     }
 
     /**

@@ -53,5 +53,6 @@ Video Bağlantısı:
   otomatik olarak okur. Dosyalar mevcut değilse örnek veriler üretilir.
 - Yapılan her ekleme/silme/güncelleme ve güvenli çıkış (0) sırasında
   veriler dosyaya kaydedilir.
-- 6. menüden arka plan servisleri başlatıldığında "data/yedek_islemler.csv"
-  dosyası belirlenen periyotta ayrı thread üzerinden güncellenir.
+- 6. menüden arka plan servisleri başlatıldığında "data/yedek_hesaplar.csv"
+  ve "data/yedek_islemler.csv" dosyaları belirlenen periyotta ayrı thread
+  üzerinden güncellenir.

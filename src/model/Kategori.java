@@ -33,7 +33,7 @@ public enum Kategori {
         if (metin == null || metin.trim().isEmpty()) {
             return DIGER;
         }
-        String aranan = metin.trim().toUpperCase();
+        String aranan = metin.trim().toUpperCase(java.util.Locale.ROOT);
         for (Kategori k : values()) {
             if (k.name().equalsIgnoreCase(aranan) || k.gorunenAd.equalsIgnoreCase(aranan)) {
                 return k;

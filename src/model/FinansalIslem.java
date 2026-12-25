@@ -3,6 +3,7 @@ package model;
 import exception.GecersizIslemException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -112,10 +113,10 @@ public abstract class FinansalIslem implements Raporlanabilir, Comparable<Finans
     }
 
     public void setHesapId(String hesapId) {
-        if (hesapId == null || hesapId.trim().isEmpty()) {
-            throw new GecersizIslemException("Isleme bagli hesap ID bos olamaz.", "ERR_HESAP_ID");
+        if (hesapId == null || hesapId.trim().isEmpty() || hesapId.contains(";")) {
+            throw new GecersizIslemException("Isleme bagli hesap ID bos olamaz ve ';' iceremez.", "ERR_HESAP_ID");
         }
-        this.hesapId = hesapId.trim().toUpperCase();
+        this.hesapId = hesapId.trim().toUpperCase(Locale.ROOT);
     }
 
     public double getTutar() {
@@ -123,9 +124,9 @@ public abstract class FinansalIslem implements Raporlanabilir, Comparable<Finans
     }
 
     public void setTutar(double tutar) {
-        if (tutar <= 0 || tutar > MAKS_TEK_ISLEM_TUTARI) {
+        if (Double.isNaN(tutar) || Double.isInfinite(tutar) || tutar <= 0 || tutar > MAKS_TEK_ISLEM_TUTARI) {
             throw new GecersizIslemException(
-                    "Tutar 0 ile " + MAKS_TEK_ISLEM_TUTARI + " arasinda olmalidir.",
+                    "Tutar 0 ile " + MAKS_TEK_ISLEM_TUTARI + " arasinda gecerli bir sayi olmalidir.",
                     "ERR_TUTAR_ARALIK"
             );
         }

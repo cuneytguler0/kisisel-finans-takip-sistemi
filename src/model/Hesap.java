@@ -2,6 +2,7 @@ package model;
 
 import exception.GecersizIslemException;
 import exception.YetersizBakiyeException;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -40,7 +41,10 @@ public abstract class Hesap implements Raporlanabilir {
         if (hesapId == null || hesapId.trim().isEmpty()) {
             throw new GecersizIslemException("Hesap ID bos olamaz.", "ERR_HESAP_ID");
         }
-        this.hesapId = hesapId.trim().toUpperCase();
+        if (hesapId.contains(";")) {
+            throw new GecersizIslemException("Hesap ID ';' karakteri iceremez.", "ERR_HESAP_ID");
+        }
+        this.hesapId = hesapId.trim().toUpperCase(Locale.ROOT);
         setHesapAdi(hesapAdi);
         setBakiye(bakiye);
         setParaBirimiKodu(paraBirimiKodu);
@@ -63,8 +67,8 @@ public abstract class Hesap implements Raporlanabilir {
      * Hesaba para yatirir (method overloading #1).
      */
     public void paraYatir(double tutar) {
-        if (tutar <= 0) {
-            throw new GecersizIslemException("Yatirilan tutar sifirdan buyuk olmalidir.", "ERR_TUTAR");
+        if (Double.isNaN(tutar) || Double.isInfinite(tutar) || tutar <= 0) {
+            throw new GecersizIslemException("Yatirilan tutar sifirdan buyuk ve gecerli olmalidir.", "ERR_TUTAR");
         }
         bakiyeGuncelle(this.bakiye + tutar);
     }
@@ -108,6 +112,10 @@ public abstract class Hesap implements Raporlanabilir {
         toplamHesapSayisi = 0;
     }
 
+    public static void sayaciAyarla(int yeniDeger) {
+        toplamHesapSayisi = Math.max(0, yeniDeger);
+    }
+
     // --- Getter ve Setter Metotlari ---
 
     public String getHesapId() {
@@ -122,7 +130,7 @@ public abstract class Hesap implements Raporlanabilir {
         if (hesapAdi == null || hesapAdi.trim().isEmpty()) {
             throw new GecersizIslemException("Hesap adi null veya bos olamaz.", "ERR_HESAP_ADI");
         }
-        this.hesapAdi = hesapAdi.trim();
+        this.hesapAdi = hesapAdi.trim().replace(";", ",");
     }
 
     public double getBakiye() {
@@ -130,6 +138,9 @@ public abstract class Hesap implements Raporlanabilir {
     }
 
     public void setBakiye(double bakiye) {
+        if (Double.isNaN(bakiye) || Double.isInfinite(bakiye)) {
+            throw new GecersizIslemException("Bakiye gecerli bir sayi olmalidir.", "ERR_BAKIYE");
+        }
         this.bakiye = bakiye;
     }
 

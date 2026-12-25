@@ -14,7 +14,7 @@ public class ButceDenetleyiciTask implements Runnable {
     private final List<String> ortakServisLoglari;
     private final long aralikMilisaniye;
     private volatile boolean calisiyor;
-    private int kontrolSayisi;
+    private volatile int kontrolSayisi;
 
     public ButceDenetleyiciTask(FinansYoneticisi yonetici,
                                 List<String> ortakServisLoglari,

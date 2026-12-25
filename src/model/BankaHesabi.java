@@ -2,6 +2,7 @@ package model;
 
 import exception.GecersizIslemException;
 import exception.YetersizBakiyeException;
+import java.util.Locale;
 
 /**
  * Banka tabanli hesaplar icin ara kalitim sinifi (2. seviye).
@@ -28,8 +29,8 @@ public class BankaHesabi extends Hesap {
 
     @Override
     public void paraCek(double tutar) throws YetersizBakiyeException {
-        if (tutar <= 0) {
-            throw new GecersizIslemException("Cekilen tutar pozitif olmalidir.", "ERR_TUTAR");
+        if (Double.isNaN(tutar) || Double.isInfinite(tutar) || tutar <= 0) {
+            throw new GecersizIslemException("Cekilen tutar pozitif ve gecerli olmalidir.", "ERR_TUTAR");
         }
         if (tutar > kullanilabilirBakiyeHesapla()) {
             throw new YetersizBakiyeException(
@@ -59,7 +60,7 @@ public class BankaHesabi extends Hesap {
         if (bankaAdi == null || bankaAdi.trim().isEmpty()) {
             throw new GecersizIslemException("Banka adi bos olamaz.", "ERR_BANKA_ADI");
         }
-        this.bankaAdi = bankaAdi.trim();
+        this.bankaAdi = bankaAdi.trim().replace(";", ",");
     }
 
     public String getIban() {
@@ -67,10 +68,10 @@ public class BankaHesabi extends Hesap {
     }
 
     public void setIban(String iban) {
-        if (iban == null || iban.trim().length() < 8) {
-            throw new GecersizIslemException("IBAN en az 8 karakter olmalidir.", "ERR_IBAN");
+        if (iban == null || iban.trim().length() < 8 || iban.contains(";")) {
+            throw new GecersizIslemException("IBAN en az 8 karakter olmali ve ';' icermemelidir.", "ERR_IBAN");
         }
-        this.iban = iban.trim().replace(" ", "").toUpperCase();
+        this.iban = iban.trim().replace(" ", "").toUpperCase(Locale.ROOT);
     }
 
     public short getSubeKodu() {

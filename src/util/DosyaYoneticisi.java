@@ -17,6 +17,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -30,6 +31,7 @@ import java.util.Scanner;
 public class DosyaYoneticisi {
     public static final String VERI_KLASORU = "data";
     public static final String HESAPLAR_DOSYASI = VERI_KLASORU + File.separator + "hesaplar.csv";
+    public static final String YEDEK_HESAPLAR_DOSYASI = VERI_KLASORU + File.separator + "yedek_hesaplar.csv";
     public static final String ISLEMLER_DOSYASI = VERI_KLASORU + File.separator + "islemler.csv";
     public static final String YEDEK_ISLEMLER_DOSYASI = VERI_KLASORU + File.separator + "yedek_islemler.csv";
 
@@ -47,11 +49,18 @@ public class DosyaYoneticisi {
     }
 
     /**
-     * Hesaplari FileWriter + BufferedWriter ve try-with-resources kullanarak dosyaya yazar.
+     * Hesaplari varsayilan hesap dosyasina yazar (method overloading #1).
      */
     public synchronized void hesaplariKaydet(Collection<Hesap> hesaplar) throws IOException {
+        hesaplariKaydet(hesaplar, HESAPLAR_DOSYASI);
+    }
+
+    /**
+     * Hesaplari belirtilen dosya yoluna FileWriter + BufferedWriter ve UTF-8 ile yazar (method overloading #2).
+     */
+    public synchronized void hesaplariKaydet(Collection<Hesap> hesaplar, String dosyaYolu) throws IOException {
         veriKlasorunuHazirla();
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(HESAPLAR_DOSYASI))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(dosyaYolu, StandardCharsets.UTF_8))) {
             writer.write(HESAP_BASLIK);
             writer.newLine();
             for (Hesap hesap : hesaplar) {
@@ -73,7 +82,7 @@ public class DosyaYoneticisi {
 
         Scanner dosyaScanner = null;
         try {
-            dosyaScanner = new Scanner(dosya, "UTF-8");
+            dosyaScanner = new Scanner(dosya, StandardCharsets.UTF_8);
             boolean ilkSatir = true;
             while (dosyaScanner.hasNextLine()) {
                 String satir = dosyaScanner.nextLine().trim();
@@ -101,11 +110,11 @@ public class DosyaYoneticisi {
     }
 
     /**
-     * Islemleri belirtilen dosya yoluna FileWriter + BufferedWriter ile yazar.
+     * Islemleri belirtilen dosya yoluna FileWriter + BufferedWriter ve UTF-8 ile yazar.
      */
     public synchronized void islemleriKaydet(Collection<FinansalIslem> islemler, String dosyaYolu) throws IOException {
         veriKlasorunuHazirla();
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(dosyaYolu))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(dosyaYolu, StandardCharsets.UTF_8))) {
             writer.write(ISLEM_BASLIK);
             writer.newLine();
             for (FinansalIslem islem : islemler) {
@@ -116,7 +125,7 @@ public class DosyaYoneticisi {
     }
 
     /**
-     * Islemleri BufferedReader + FileReader ve try-with-resources ile dosyadan okur.
+     * Islemleri BufferedReader + FileReader ve UTF-8 ile dosyadan okur.
      */
     public synchronized List<FinansalIslem> islemleriOku(String dosyaYolu) throws IOException {
         List<FinansalIslem> islemler = new ArrayList<>();
@@ -125,7 +134,7 @@ public class DosyaYoneticisi {
             return islemler;
         }
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(dosya))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(dosya, StandardCharsets.UTF_8))) {
             String satir;
             boolean ilkSatir = true;
             while ((satir = reader.readLine()) != null) {
@@ -156,7 +165,7 @@ public class DosyaYoneticisi {
         veriKlasorunuHazirla();
         String duzenliAd = FormatVeTarihYardimcisi.dosyaAdiDuzenle(dosyaAdi, ".txt");
         String tamYol = VERI_KLASORU + File.separator + duzenliAd;
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(tamYol))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(tamYol, StandardCharsets.UTF_8))) {
             writer.write(raporIcerigi);
         }
         return tamYol;
@@ -177,6 +186,7 @@ public class DosyaYoneticisi {
 
         switch (tur) {
             case "VADESIZ":
+                if (p.length < 15) return null;
                 return new VadesizHesap(
                         id, ad, bakiye, paraBirimi, aktifMi, risk,
                         p[7], p[8], Short.parseShort(p[9]), Float.parseFloat(p[10]),
@@ -184,6 +194,7 @@ public class DosyaYoneticisi {
                         Boolean.parseBoolean(p[13]), Double.parseDouble(p[14])
                 );
             case "KREDI_KARTI":
+                if (p.length < 15) return null;
                 return new KrediKartiHesabi(
                         id, ad, bakiye, paraBirimi, aktifMi, risk,
                         p[7], p[8], Short.parseShort(p[9]), Float.parseFloat(p[10]),
@@ -191,12 +202,14 @@ public class DosyaYoneticisi {
                         Float.parseFloat(p[13]), Integer.parseInt(p[14])
                 );
             case "NAKIT":
+                if (p.length < 11) return null;
                 return new NakitKasa(
                         id, ad, bakiye, paraBirimi, aktifMi, risk,
                         p[7], Double.parseDouble(p[8]),
                         Boolean.parseBoolean(p[9]), Integer.parseInt(p[10])
                 );
             case "BANKA":
+                if (p.length < 11) return null;
                 return new BankaHesabi(
                         id, ad, bakiye, paraBirimi, aktifMi, risk,
                         p[7], p[8], Short.parseShort(p[9]), Float.parseFloat(p[10])
@@ -221,17 +234,20 @@ public class DosyaYoneticisi {
 
         switch (tur) {
             case "GELIR":
+                if (p.length < 11) return null;
                 return new Gelir(
                         islemId, hesapId, tutar, tarih, kategori, aciklama,
                         p[7], Boolean.parseBoolean(p[8]),
                         Float.parseFloat(p[9]), Short.parseShort(p[10])
                 );
             case "GIDER":
+                if (p.length < 11) return null;
                 return new Gider(
                         islemId, hesapId, tutar, tarih, kategori, aciklama,
                         p[7], p[8], Boolean.parseBoolean(p[9]), Byte.parseByte(p[10])
                 );
             case "SABIT_GIDER":
+                if (p.length < 15) return null;
                 return new SabitGider(
                         islemId, hesapId, tutar, tarih, kategori, aciklama,
                         p[7], p[8], Boolean.parseBoolean(p[9]), Byte.parseByte(p[10]),

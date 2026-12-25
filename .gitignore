@@ -34,6 +34,7 @@ replay_pid*
 /.nb-gradle/
 
 ### Runtime backups & logs ###
+data/yedek_hesaplar.csv
 data/yedek_islemler.csv
 *.log
 

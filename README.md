@@ -44,9 +44,9 @@
    ```
    *(Opsiyonel olarak indirilen `javafx-*.jar` dosyalarını `--module-path` ile verip `--add-modules javafx.controls` ekleyebilirsiniz.)*
 4. `app.Main` sınıfını çalıştırın.
-   
+
 ## Veri Dosyaları ve Kalıcılık
 
 - Program açılışta `data/hesaplar.csv` ve `data/islemler.csv` dosyalarını otomatik olarak okur; dosyalar mevcut değilse örnek veriler üretilir.
 - Yapılan her ekleme, silme, güncelleme ve güvenli çıkış (`0`) sırasında veriler dosyaya kaydedilir.
-- 6\. menüden arka plan servisleri başlatıldığında `data/yedek_islemler.csv` dosyası belirlenen periyotta ayrı thread üzerinden güncellenir.
+- 6\. menüden arka plan servisleri başlatıldığında `data/yedek_hesaplar.csv` ve `data/yedek_islemler.csv` dosyaları belirlenen periyotta ayrı thread üzerinden güncellenir.

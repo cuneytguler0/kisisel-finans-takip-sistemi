@@ -32,7 +32,11 @@ public class GirdiYardimcisi {
             System.out.print(CAMGOBEGI + mesaj + RESET);
             try {
                 int deger = scanner.nextInt();
-                scanner.nextLine(); // Satir sonu tamponunu temizle
+                String kalan = scanner.nextLine().trim(); // Satir sonu tamponunu temizle
+                if (!kalan.isEmpty()) {
+                    hataYaz("Hatali giris! Lutfen yalnizca tek bir tam sayi giriniz.");
+                    continue;
+                }
                 if (deger < min || deger > max) {
                     uyariYaz("Lutfen " + min + " ile " + max + " arasinda bir sayi giriniz.");
                     continue;
@@ -54,6 +58,10 @@ public class GirdiYardimcisi {
             String satir = scanner.nextLine().trim().replace(',', '.');
             try {
                 Double deger = Double.parseDouble(satir);
+                if (deger.isNaN() || deger.isInfinite()) {
+                    hataYaz("Gecersiz sayisal deger! Lutfen sonlu bir sayi giriniz.");
+                    continue;
+                }
                 if (deger < min || deger > max) {
                     uyariYaz(String.format("Deger %.2f ile %.2f arasinda olmalidir.", min, max));
                     continue;

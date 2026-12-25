@@ -35,8 +35,8 @@ public class KrediKartiHesabi extends BankaHesabi {
 
     @Override
     public void paraCek(double tutar) throws YetersizBakiyeException {
-        if (tutar <= 0) {
-            throw new GecersizIslemException("Harcama tutari pozitif olmalidir.", "ERR_TUTAR");
+        if (Double.isNaN(tutar) || Double.isInfinite(tutar) || tutar <= 0) {
+            throw new GecersizIslemException("Harcama tutari pozitif ve gecerli olmalidir.", "ERR_TUTAR");
         }
         double kalanLimit = kullanilabilirBakiyeHesapla();
         if (tutar > kalanLimit) {
@@ -71,7 +71,7 @@ public class KrediKartiHesabi extends BankaHesabi {
     }
 
     public void setKrediLimiti(double krediLimiti) {
-        if (krediLimiti <= 0) {
+        if (Double.isNaN(krediLimiti) || Double.isInfinite(krediLimiti) || krediLimiti <= 0) {
             throw new GecersizIslemException("Kredi limiti sifirdan buyuk olmalidir.", "ERR_KREDI_LIMIT");
         }
         this.krediLimiti = krediLimiti;

@@ -98,7 +98,11 @@ public class Main {
 
         } finally {
             arkaPlanServisleriniDurdur();
-            GrafikRaporEkrani.kapat();
+            try {
+                GrafikRaporEkrani.kapat();
+            } catch (Throwable ignored) {
+                // JavaFX modulu yuklu degilse konsol cikisini engelleme
+            }
             scanner.close();
             GirdiYardimcisi.basariYaz("Program sonlandirildi. Iyi gunler!");
         }
@@ -185,6 +189,9 @@ public class Main {
             throws YetersizBakiyeException, IOException {
         hesaplariKisaListele(yonetici);
         String hesapId = girdi.metinOku("Hesap ID (or: HSP-01): ");
+        if (yonetici.hesapBul(hesapId) == null) {
+            throw new GecersizIslemException("Belirtilen hesap bulunamadi: " + hesapId, "ERR_HESAP_YOK");
+        }
         double tutar = girdi.ondalikliSayiOku("Gelir tutari (TL): ", 0.01, FinansalIslem.MAKS_TEK_ISLEM_TUTARI);
         LocalDate tarih = girdi.tarihOku("Islem tarihi");
         Kategori kategori = kategoriSec(girdi);
@@ -207,6 +214,9 @@ public class Main {
             throws YetersizBakiyeException, IOException {
         hesaplariKisaListele(yonetici);
         String hesapId = girdi.metinOku("Hesap ID (or: HSP-02): ");
+        if (yonetici.hesapBul(hesapId) == null) {
+            throw new GecersizIslemException("Belirtilen hesap bulunamadi: " + hesapId, "ERR_HESAP_YOK");
+        }
         double tutar = girdi.ondalikliSayiOku("Gider tutari (TL): ", 0.01, FinansalIslem.MAKS_TEK_ISLEM_TUTARI);
         LocalDate tarih = girdi.tarihOku("Islem tarihi");
         Kategori kategori = kategoriSec(girdi);
@@ -230,6 +240,9 @@ public class Main {
             throws YetersizBakiyeException, IOException {
         hesaplariKisaListele(yonetici);
         String hesapId = girdi.metinOku("Hesap ID: ");
+        if (yonetici.hesapBul(hesapId) == null) {
+            throw new GecersizIslemException("Belirtilen hesap bulunamadi: " + hesapId, "ERR_HESAP_YOK");
+        }
         double tutar = girdi.ondalikliSayiOku("Sabit gider tutari (TL): ", 0.01, FinansalIslem.MAKS_TEK_ISLEM_TUTARI);
         LocalDate tarih = girdi.tarihOku("Ilk odeme tarihi");
         Kategori kategori = kategoriSec(girdi);
@@ -292,9 +305,16 @@ public class Main {
         System.out.println("Hesap Turu: 1-Vadesiz Hesap | 2-Kredi Karti | 3-Nakit Kasa");
         int tur = girdi.tamSayiOku("Tur seciniz: ", 1, 3);
         String id = girdi.metinOku("Yeni Hesap ID (or: HSP-04): ");
+        if (yonetici.hesapBul(id) != null) {
+            GirdiYardimcisi.hataYaz("Bu ID ile kayitli bir hesap zaten var: " + id.trim().toUpperCase(java.util.Locale.ROOT));
+            return;
+        }
         String ad = FormatVeTarihYardimcisi.basHarfBuyut(girdi.metinOku("Hesap adi: "));
-        double bakiye = girdi.ondalikliSayiOku("Baslangic bakiyesi (Kredi karti borcu icin negatif girilebilir): ",
-                -1_000_000.0, 10_000_000.0);
+        double minBakiye = (tur == 3) ? 0.0 : -1_000_000.0;
+        String bakiyeMesaji = (tur == 3)
+                ? "Baslangic nakit bakiyesi (TL, en az 0): "
+                : "Baslangic bakiyesi (Kredi karti/ek hesap borcu icin negatif girilebilir): ";
+        double bakiye = girdi.ondalikliSayiOku(bakiyeMesaji, minBakiye, 10_000_000.0);
 
         try {
             Hesap yeniHesap;
@@ -426,7 +446,7 @@ public class Main {
     // --- 5. Periyodik Butce Matrisi Inceleme (2D Array + 1D Array) ---
 
     private static void periyodikButceMatrisiGoster(FinansYoneticisi yonetici) {
-        GirdiYardimcisi.baslikYaz("5. PERIYODIK BUTCE MATRISI (12 AY x 4 HAFTA)");
+        GirdiYardimcisi.baslikYaz("5. PERIYODIK BUTCE MATRISI (" + yonetici.getAktifMatrisYili() + " - 12 AY x 4 HAFTA)");
         double[][] matris = yonetici.getYillikHarcamaMatrisiKopyasi();
         double[] aylikToplamlar = yonetici.aylikToplamHarcamalariGetir();
 

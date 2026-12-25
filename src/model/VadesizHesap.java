@@ -31,8 +31,8 @@ public class VadesizHesap extends BankaHesabi {
 
     @Override
     public void paraCek(double tutar) throws YetersizBakiyeException {
-        if (tutar <= 0) {
-            throw new GecersizIslemException("Cekilecek tutar pozitif olmalidir.", "ERR_TUTAR");
+        if (Double.isNaN(tutar) || Double.isInfinite(tutar) || tutar <= 0) {
+            throw new GecersizIslemException("Cekilecek tutar pozitif ve gecerli olmalidir.", "ERR_TUTAR");
         }
         double kullanilabilir = kullanilabilirBakiyeHesapla();
         if (tutar > kullanilabilir) {
@@ -43,6 +43,16 @@ public class VadesizHesap extends BankaHesabi {
             );
         }
         bakiyeGuncelle(getBakiye() - tutar);
+    }
+
+    /**
+     * Havale hakki tuketmeden olusacak komisyon tutarini onizler.
+     */
+    public double havaleMasrafiOnizle(double tutar) {
+        if (aylikUcretsizHavaleHakki > 0) {
+            return 0.0;
+        }
+        return komisyonHesapla(tutar, 0.5);
     }
 
     /**

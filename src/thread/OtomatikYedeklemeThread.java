@@ -16,7 +16,7 @@ public class OtomatikYedeklemeThread extends Thread implements Raporlanabilir {
     private final List<String> ortakServisLoglari;
     private final long aralikMilisaniye;
     private volatile boolean calisiyor;
-    private int basariliYedekSayisi;
+    private volatile int basariliYedekSayisi;
 
     public OtomatikYedeklemeThread(FinansYoneticisi yonetici,
                                    List<String> ortakServisLoglari,
@@ -40,7 +40,8 @@ public class OtomatikYedeklemeThread extends Thread implements Raporlanabilir {
                 }
                 yonetici.arkaPlanYedekAl();
                 basariliYedekSayisi++;
-                logEkle("Otomatik yedek alindi (#" + basariliYedekSayisi + ") -> data/yedek_islemler.csv");
+                logEkle("Otomatik yedek alindi (#" + basariliYedekSayisi
+                        + ") -> data/yedek_hesaplar.csv & data/yedek_islemler.csv");
             } catch (InterruptedException e) {
                 // Thread durdurulurken uyku kesildiginde guvenli cikis yapilir
                 Thread.currentThread().interrupt();

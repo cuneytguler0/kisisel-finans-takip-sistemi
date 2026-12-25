@@ -28,8 +28,8 @@ public class NakitKasa extends Hesap {
 
     @Override
     public void paraCek(double tutar) throws YetersizBakiyeException {
-        if (tutar <= 0) {
-            throw new GecersizIslemException("Cekilen nakit tutar pozitif olmalidir.", "ERR_TUTAR");
+        if (Double.isNaN(tutar) || Double.isInfinite(tutar) || tutar <= 0) {
+            throw new GecersizIslemException("Cekilen nakit tutar pozitif ve gecerli olmalidir.", "ERR_TUTAR");
         }
         if (tutar > getBakiye()) {
             throw new YetersizBakiyeException(
@@ -58,6 +58,14 @@ public class NakitKasa extends Hesap {
         return "NAKIT";
     }
 
+    @Override
+    public void setBakiye(double bakiye) {
+        if (Double.isNaN(bakiye) || Double.isInfinite(bakiye) || bakiye < 0) {
+            throw new GecersizIslemException("Nakit kasa bakiyesi negatif olamaz.", "ERR_NAKIT_BAKIYE");
+        }
+        super.setBakiye(bakiye);
+    }
+
     public String getKonum() {
         return konum;
     }
@@ -66,7 +74,7 @@ public class NakitKasa extends Hesap {
         if (konum == null || konum.trim().isEmpty()) {
             throw new GecersizIslemException("Nakit kasa konumu bos olamaz.", "ERR_KONUM");
         }
-        this.konum = konum.trim();
+        this.konum = konum.trim().replace(";", ",");
     }
 
     public double getGuvenlikLimiti() {

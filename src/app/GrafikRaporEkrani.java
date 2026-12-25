@@ -30,7 +30,8 @@ import java.util.Map;
  * JavaFX grafik raporu ekrani (Bonus Modulu)
  */
 public class GrafikRaporEkrani {
-    private static boolean fxBaslatildi = false;
+    private static volatile boolean fxBaslatildi = false;
+    private static Stage aktifPencere = null;
 
     private static final String KOYU_TEMA_CSS =
             ".chart-title { -fx-text-fill: #f1f5f9; -fx-font-size: 15px; -fx-font-weight: bold; }\n"
@@ -50,11 +51,12 @@ public class GrafikRaporEkrani {
      */
     public static void goster(FinansYoneticisi yonetici) {
         if (!fxBaslatildi) {
-            fxBaslatildi = true;
             try {
                 Platform.setImplicitExit(false);
                 Platform.startup(() -> pencereyiAc(yonetici));
+                fxBaslatildi = true;
             } catch (IllegalStateException e) {
+                fxBaslatildi = true;
                 Platform.runLater(() -> pencereyiAc(yonetici));
             }
         } else {
@@ -69,11 +71,16 @@ public class GrafikRaporEkrani {
         if (fxBaslatildi) {
             Platform.exit();
             fxBaslatildi = false;
+            aktifPencere = null;
         }
     }
 
     private static void pencereyiAc(FinansYoneticisi yonetici) {
+        if (aktifPencere != null && aktifPencere.isShowing()) {
+            aktifPencere.close();
+        }
         Stage stage = new Stage();
+        aktifPencere = stage;
         stage.setTitle("Kisisel Finans - Grafiksel Harcama Raporu (JavaFX)");
 
         BorderPane kok = new BorderPane();
@@ -128,7 +135,7 @@ public class GrafikRaporEkrani {
         yEkseni.setLabel("Tutar (TL)");
 
         BarChart<String, Number> barChart = new BarChart<>(xEkseni, yEkseni);
-        barChart.setTitle("Aylik Toplam Harcama Grafigi");
+        barChart.setTitle("Aylik Toplam Harcama Grafigi (" + yonetici.getAktifMatrisYili() + ")");
         barChart.setLegendVisible(false);
         barChart.setStyle("-fx-background-color: #22252e; -fx-background-radius: 10;");
 
