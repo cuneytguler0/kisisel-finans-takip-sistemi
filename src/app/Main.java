@@ -28,7 +28,7 @@ import java.util.Scanner;
 
 /**
  * Kisisel Finans, Varlik ve Butce Yonetim Sistemi ana sinifi.
- * 8 temel islev + guvenli cikis iceren konsol menusu ile tum modulleri koordine eder.
+ * 8 temel islev ve  guvenli cikis iceren konsol menusu ile tum modulleri koordine eder.
  */
 public class Main {
     private static final List<String> SERVIS_LOGLARI = new ArrayList<>();
