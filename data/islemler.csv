@@ -1,0 +1,8 @@
+TUR;ID;HESAP_ID;TUTAR;TARIH;KATEGORI;ACIKLAMA;EK1;EK2;EK3;EK4;EK5;EK6;EK7;EK8
+GELIR;1001;HSP-01;32000.0;2026-12-05;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1002;HSP-01;12500.0;2026-12-07;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;11;true;3
+GIDER;1003;HSP-02;2850.0;2026-12-13;GIDA;Haftalik Market Alisverisi;Kredi Karti;Migros;true;4
+GIDER;1004;HSP-03;1450.0;2026-12-17;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1005;HSP-02;3200.0;2026-12-20;EGITIM;Teknik Kitaplar ve Kurs;Kredi Karti;Kitapyurdu;true;5
+GIDER;1006;HSP-02;5600.0;2026-12-23;GIDA;Aylik Mutfak ve Yemek;Kredi Karti;CarrefourSA;true;4
+GELIR;1007;HSP-02;50000.0;2026-12-25;DIGER;Gelir Kaydi;Maas;false;25.0;0
