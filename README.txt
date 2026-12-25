@@ -47,24 +47,7 @@ Video Bağlantısı:
    verip --add-modules javafx.controls ekleyebilirsiniz.)
 4. app.Main sınıfını çalıştırın.
 
-
-5. KOMUT SATIRINDAN (CLI) DERLEME VE ÇALIŞTIRMA:
-
-Komut satırından çalıştırmak için JavaFX SDK "lib" klasörü yolunu
-JAVAFX_LIB değişkenine atayın (ör: C:\javafx-sdk-23\lib).
-
-Windows (PowerShell / CMD):
-  mkdir out
-  javac -encoding UTF-8 --module-path "%JAVAFX_LIB%" --add-modules javafx.controls -d out src\exception\*.java src\model\*.java src\util\*.java src\service\*.java src\thread\*.java src\app\*.java
-  java --module-path "%JAVAFX_LIB%" --add-modules javafx.controls --enable-native-access=javafx.graphics,ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -cp out app.Main
-
-Linux / macOS:
-  mkdir -p out
-  javac -encoding UTF-8 --module-path "$JAVAFX_LIB" --add-modules javafx.controls -d out src/exception/*.java src/model/*.java src/util/*.java src/service/*.java src/thread/*.java src/app/*.java
-  java --module-path "$JAVAFX_LIB" --add-modules javafx.controls --enable-native-access=javafx.graphics,ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -cp out app.Main
-
-
-6. VERİ DOSYALARI VE KALICILIK:
+5. VERİ DOSYALARI VE KALICILIK:
 
 - Program açılışta "data/hesaplar.csv" ve "data/islemler.csv" dosyalarını
   otomatik olarak okur. Dosyalar mevcut değilse örnek veriler üretilir.
