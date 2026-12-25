@@ -1,0 +1,588 @@
+package service;
+
+import exception.GecersizIslemException;
+import exception.YetersizBakiyeException;
+import model.Filtrelenebilir;
+import model.FinansalIslem;
+import model.Gelir;
+import model.Gider;
+import model.Hesap;
+import model.IslemTipi;
+import model.Kategori;
+import model.KrediKartiHesabi;
+import model.NakitKasa;
+import model.Raporlanabilir;
+import model.SabitGider;
+import model.VadesizHesap;
+import util.DosyaYoneticisi;
+import util.FormatVeTarihYardimcisi;
+import util.GirdiYardimcisi;
+
+import java.io.IOException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
+/**
+ * Tum hesap, islem, butce matrisi ve dosya akislarini yoneten Singleton sinif.
+ * Hem Filtrelenebilir hem de Raporlanabilir arayuzlerini implemente eder.
+ */
+public class FinansYoneticisi implements Filtrelenebilir, Raporlanabilir {
+    public static final String[] AY_ADLARI = {
+            "Ocak", "Subat", "Mart", "Nisan", "Mayis", "Haziran",
+            "Temmuz", "Agustos", "Eylul", "Ekim", "Kasim", "Aralik"
+    };
+
+    private static FinansYoneticisi instance;
+
+    private final Map<String, Hesap> hesapHaritasi;
+    private final Set<Hesap> benzersizHesapKumesi;
+    private final FinansDeposu<FinansalIslem> islemDeposu;
+    private final Map<String, List<Gider>> kategoriGiderHaritasi;
+    private final double[][] yillikHarcamaMatrisi;
+    private final DosyaYoneticisi dosyaYoneticisi;
+
+    private String sonYedekZamani;
+
+    /**
+     * Singleton deseni geregi disaridan nesne olusturulmasini engelleyen private yapici.
+     */
+    private FinansYoneticisi() {
+        this.hesapHaritasi = new HashMap<>();
+        this.benzersizHesapKumesi = new HashSet<>();
+        this.islemDeposu = new FinansDeposu<>();
+        this.kategoriGiderHaritasi = new HashMap<>();
+        this.yillikHarcamaMatrisi = new double[PaketIciYardimci.AY_SAYISI][PaketIciYardimci.HAFTA_SAYISI];
+        this.dosyaYoneticisi = new DosyaYoneticisi();
+        this.sonYedekZamani = "Henuz yedeklenmedi";
+    }
+
+    /**
+     * Singleton ornegini thread-safe sekilde dondurur.
+     */
+    public static synchronized FinansYoneticisi getInstance() {
+        if (instance == null) {
+            instance = new FinansYoneticisi();
+        }
+        return instance;
+    }
+
+    // --- Baslangic Yukleme ve Dosya I/O ---
+
+    public synchronized void sistemiBaslat() {
+        try {
+            List<Hesap> okunanHesaplar = dosyaYoneticisi.hesaplariOku();
+            List<FinansalIslem> okunanIslemler = dosyaYoneticisi.islemleriOku(DosyaYoneticisi.ISLEMLER_DOSYASI);
+
+            if (okunanHesaplar.isEmpty()) {
+                ornekVerileriOlustur();
+                verileriKaydet();
+                GirdiYardimcisi.bilgiYaz("Ilk acilis icin ornek hesap ve islem verileri olusturuldu.");
+            } else {
+                hesapHaritasi.clear();
+                benzersizHesapKumesi.clear();
+                islemDeposu.temizle();
+
+                for (Hesap h : okunanHesaplar) {
+                    hesapHaritasi.put(h.getHesapId(), h);
+                    benzersizHesapKumesi.add(h);
+                }
+                for (FinansalIslem islem : okunanIslemler) {
+                    islemDeposu.ekle(islem);
+                }
+                analizYapilariniYenile();
+                GirdiYardimcisi.basariYaz(
+                        okunanHesaplar.size() + " hesap ve " + okunanIslemler.size() + " islem dosyadan yuklendi."
+                );
+            }
+        } catch (IOException e) {
+            GirdiYardimcisi.hataYaz("Veriler okunurken dosya hatasi olustu: " + e.getMessage());
+            if (hesapHaritasi.isEmpty()) {
+                ornekVerileriOlustur();
+            }
+        }
+    }
+
+    public synchronized void verileriKaydet() throws IOException {
+        dosyaYoneticisi.hesaplariKaydet(hesapHaritasi.values());
+        dosyaYoneticisi.islemleriKaydet(islemDeposu.tumunuGetir(), DosyaYoneticisi.ISLEMLER_DOSYASI);
+    }
+
+    /**
+     * Arka plan yedekleme thread'i tarafindan synchronized olarak cagrilir.
+     */
+    public synchronized void arkaPlanYedekAl() throws IOException {
+        dosyaYoneticisi.hesaplariKaydet(hesapHaritasi.values());
+        dosyaYoneticisi.islemleriKaydet(islemDeposu.tumunuGetir(), DosyaYoneticisi.YEDEK_ISLEMLER_DOSYASI);
+        this.sonYedekZamani = FormatVeTarihYardimcisi.simdikiZamanDamgasi();
+    }
+
+    public synchronized String raporDisaAktar(String dosyaAdi) throws IOException {
+        return dosyaYoneticisi.ozetRaporuDosyayaYaz(dosyaAdi, raporOlustur());
+    }
+
+    public synchronized String getSonYedekZamani() {
+        return sonYedekZamani;
+    }
+
+    private void ornekVerileriOlustur() {
+        Hesap vadesiz = new VadesizHesap("HSP-01", "Maas Vadesiz", 28500.0, "Ziraat Bankasi", "TR3300010012345678905001");
+        Hesap krediKarti = new KrediKartiHesabi("HSP-02", "Bonus Kredi Karti", -4250.0, "Garanti BBVA", "TR7100062000112233445566", 35000.0);
+        Hesap nakit = new NakitKasa("HSP-03", "Gunluk Cuzdan", 4800.0, "Ev / Cuzdan");
+
+        hesapHaritasi.put(vadesiz.getHesapId(), vadesiz);
+        hesapHaritasi.put(krediKarti.getHesapId(), krediKarti);
+        hesapHaritasi.put(nakit.getHesapId(), nakit);
+
+        benzersizHesapKumesi.add(vadesiz);
+        benzersizHesapKumesi.add(krediKarti);
+        benzersizHesapKumesi.add(nakit);
+
+        LocalDate bugun = LocalDate.now();
+        islemDeposu.ekle(new Gelir(FinansalIslem.sonrakiIdUret(), "HSP-01", 32000.0,
+                bugun.minusDays(20), Kategori.DIGER, "Aylik Maas Odemesi", "Teknoloji A.S.", true, 5.0f, (short) 30));
+        islemDeposu.ekle(new SabitGider(FinansalIslem.sonrakiIdUret(), "HSP-01", 12500.0,
+                bugun.minusDays(18), Kategori.FATURA, "Ev Kirasi ve Aidat", "Otomatik Talimat", "Ev Sahibi",
+                true, (byte) 5, (byte) 5, 11, true, (short) 3));
+        islemDeposu.ekle(new Gider(FinansalIslem.sonrakiIdUret(), "HSP-02", 2850.0,
+                bugun.minusDays(12), Kategori.GIDA, "Haftalik Market Alisverisi", "Kredi Karti", "Migros", true, (byte) 4));
+        islemDeposu.ekle(new Gider(FinansalIslem.sonrakiIdUret(), "HSP-03", 1450.0,
+                bugun.minusDays(8), Kategori.ULASIM, "Toplu Tasima ve Akaryakit", "Nakit", "EGO / Istasyon", true, (byte) 4));
+        islemDeposu.ekle(new Gider(FinansalIslem.sonrakiIdUret(), "HSP-02", 3200.0,
+                bugun.minusDays(5), Kategori.EGITIM, "Teknik Kitaplar ve Kurs", "Kredi Karti", "Kitapyurdu", true, (byte) 5));
+        islemDeposu.ekle(new Gider(FinansalIslem.sonrakiIdUret(), "HSP-02", 5600.0,
+                bugun.minusDays(2), Kategori.GIDA, "Aylik Mutfak ve Yemek", "Kredi Karti", "CarrefourSA", true, (byte) 4));
+
+        analizYapilariniYenile();
+    }
+
+    // --- Hesap Yonetimi ---
+
+    public synchronized void hesapEkle(Hesap hesap) {
+        if (hesap == null) {
+            throw new GecersizIslemException("Eklenecek hesap null olamaz.", "ERR_HESAP_NULL");
+        }
+        if (hesapHaritasi.containsKey(hesap.getHesapId())) {
+            throw new GecersizIslemException("Bu ID ile kayitli bir hesap zaten var: " + hesap.getHesapId(), "ERR_HESAP_VAR");
+        }
+        hesapHaritasi.put(hesap.getHesapId(), hesap);
+        benzersizHesapKumesi.add(hesap);
+    }
+
+    public synchronized boolean hesapGuncelle(Hesap guncelHesap) {
+        if (guncelHesap == null || !hesapHaritasi.containsKey(guncelHesap.getHesapId())) {
+            return false;
+        }
+        hesapHaritasi.replace(guncelHesap.getHesapId(), guncelHesap);
+        benzersizHesapKumesi.remove(guncelHesap);
+        benzersizHesapKumesi.add(guncelHesap);
+        return true;
+    }
+
+    public synchronized Hesap hesapBul(String hesapId) {
+        if (hesapId == null) {
+            return null;
+        }
+        return hesapHaritasi.get(hesapId.trim().toUpperCase());
+    }
+
+    public synchronized List<Hesap> tumHesaplariGetir() {
+        return new ArrayList<>(benzersizHesapKumesi);
+    }
+
+    /**
+     * Iki hesap arasinda bakiye transferi yapar; bakiye yetersizse checked exception firlatir.
+     */
+    public synchronized void hesaplarArasiTransfer(String kaynakId, String hedefId, double tutar)
+            throws YetersizBakiyeException {
+        if (FormatVeTarihYardimcisi.metinlerEsitMi(kaynakId, hedefId)) {
+            throw new GecersizIslemException("Kaynak ve hedef hesap ayni olamaz.", "ERR_TRANSFER_AYNI");
+        }
+        Hesap kaynak = hesapBul(kaynakId);
+        Hesap hedef = hesapBul(hedefId);
+        if (kaynak == null || hedef == null) {
+            throw new GecersizIslemException("Kaynak veya hedef hesap bulunamadi.", "ERR_HESAP_YOK");
+        }
+
+        double masraf = 0.0;
+        // instanceof ile guvenli tur donusumu (downcasting)
+        if (kaynak instanceof VadesizHesap) {
+            VadesizHesap vadesiz = (VadesizHesap) kaynak;
+            masraf = vadesiz.havaleMasrafiHesapla(tutar);
+        }
+
+        kaynak.paraCek(tutar + masraf);
+        hedef.paraYatir(tutar, "Hesaplar arasi transfer: " + kaynak.getHesapId());
+    }
+
+    // --- Islem Yonetimi ---
+
+    /**
+     * Yeni bir gelir veya gider ekler, ilgili hesap bakiyesini ve analiz yapilarini gunceller.
+     */
+    public synchronized List<String> islemEkle(FinansalIslem islem) throws YetersizBakiyeException {
+        if (islem == null) {
+            throw new GecersizIslemException("Islem nesnesi null olamaz.", "ERR_ISLEM_NULL");
+        }
+        Hesap hesap = hesapBul(islem.getHesapId());
+        if (hesap == null) {
+            throw new GecersizIslemException("Belirtilen hesap bulunamadi: " + islem.getHesapId(), "ERR_HESAP_YOK");
+        }
+        if (!hesap.isAktifMi()) {
+            throw new GecersizIslemException("Pasif hesaba islem yapilamaz: " + hesap.getHesapAdi(), "ERR_PASIF_HESAP");
+        }
+
+        if (islem.getIslemTipi() == IslemTipi.GIDER) {
+            hesap.paraCek(islem.getTutar());
+        } else {
+            hesap.paraYatir(islem.netEtkiHesapla());
+        }
+
+        islemDeposu.ekle(islem);
+        analizYapilariniYenile();
+        return butceAsimUyarilariniKontrolEt();
+    }
+
+    /**
+     * ID ile islem siler ve hesap bakiyesindeki etkisini geri alir.
+     */
+    public synchronized boolean islemSil(long islemId) {
+        FinansalIslem hedef = islemDeposu.idIleBul(islemId);
+        if (hedef == null) {
+            return false;
+        }
+        Hesap hesap = hesapBul(hedef.getHesapId());
+        if (hesap != null) {
+            if (hedef.getIslemTipi() == IslemTipi.GIDER) {
+                hesap.setBakiye(hesap.getBakiye() + hedef.getTutar());
+            } else {
+                hesap.setBakiye(hesap.getBakiye() - hedef.netEtkiHesapla());
+            }
+        }
+        boolean silindi = islemDeposu.sil(hedef);
+        if (silindi) {
+            analizYapilariniYenile();
+        }
+        return silindi;
+    }
+
+    /**
+     * Mevcut bir islemin aciklamasini depo uzerinde gunceller (List.set ornegi).
+     */
+    public synchronized boolean islemAciklamaGuncelle(long islemId, String yeniAciklama) {
+        FinansalIslem hedef = islemDeposu.idIleBul(islemId);
+        if (hedef == null) {
+            return false;
+        }
+        int indeks = islemDeposu.indeksBul(hedef);
+        hedef.aciklamaGuncelle(yeniAciklama);
+        return islemDeposu.guncelle(indeks, hedef);
+    }
+
+    /**
+     * Method overloading #1: ID ile tek islem arar.
+     */
+    public synchronized FinansalIslem islemAra(long islemId) {
+        return islemDeposu.idIleBul(islemId);
+    }
+
+    /**
+     * Method overloading #2: Aciklama veya kategori icinde anahtar kelimeyle arar.
+     */
+    public synchronized List<FinansalIslem> islemAra(String anahtarKelime) {
+        List<FinansalIslem> sonuclar = new ArrayList<>();
+        if (anahtarKelime == null || anahtarKelime.trim().isEmpty()) {
+            return sonuclar;
+        }
+        String aranan = anahtarKelime.trim().toLowerCase();
+        for (FinansalIslem islem : islemDeposu.tumunuGetir()) {
+            if (islem.getAciklama().toLowerCase().contains(aranan)
+                    || islem.getKategori().getGorunenAd().toLowerCase().contains(aranan)) {
+                sonuclar.add(islem);
+            }
+        }
+        return sonuclar;
+    }
+
+    public synchronized List<FinansalIslem> tumIslemleriGetir() {
+        return islemDeposu.tumunuGetir();
+    }
+
+    /**
+     * Kullanicinin menuden sectigi olcute gore islemleri siralar.
+     * 1: Dogal siralama (Comparable / TreeSet), 2: Tarih Azalan,
+     * 3: Tutar Artan, 4: Tutar Azalan, 5: Kategori
+     */
+    public synchronized List<FinansalIslem> siraliIslemleriGetir(int siralamaSecimi) {
+        List<FinansalIslem> liste = islemDeposu.tumunuGetir();
+        switch (siralamaSecimi) {
+            case 1:
+                // Comparable<FinansalIslem> dogal siralamasi TreeSet ile uygulanir
+                Set<FinansalIslem> dogalSirali = new TreeSet<>(liste);
+                return new ArrayList<>(dogalSirali);
+            case 2:
+                Collections.sort(liste, IslemKarsilastirici.tariheGoreAzalan());
+                return liste;
+            case 3:
+                liste.sort(new IslemKarsilastirici.TutarArtanKarsilastirici());
+                return liste;
+            case 4:
+                liste.sort(new IslemKarsilastirici.TutarAzalanKarsilastirici());
+                return liste;
+            case 5:
+                liste.sort(IslemKarsilastirici.kategoriyeGoreArtan());
+                return liste;
+            default:
+                Collections.sort(liste);
+                return liste;
+        }
+    }
+
+    // --- Filtrelenebilir Arayuzu (Bonus: Lambda & Stream API) ---
+
+    @Override
+    public synchronized List<FinansalIslem> kategoriyeGoreFiltrele(String kategori) {
+        return islemDeposu.tumunuGetir().stream()
+                .filter(i -> FormatVeTarihYardimcisi.metinlerEsitMi(i.getKategori().getGorunenAd(), kategori)
+                        || FormatVeTarihYardimcisi.metinlerEsitMi(i.getKategori().name(), kategori))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public synchronized List<FinansalIslem> tariheGoreFiltrele(LocalDate baslangic, LocalDate bitis) {
+        return islemDeposu.tumunuGetir().stream()
+                .filter(i -> FormatVeTarihYardimcisi.tarihAraligindaMi(i.getTarih(), baslangic, bitis))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public synchronized List<FinansalIslem> limiteGoreFiltrele(double minTutar, double maxTutar) {
+        return islemDeposu.tumunuGetir().stream()
+                .filter(i -> i.getTutar() >= minTutar && i.getTutar() <= maxTutar)
+                .collect(Collectors.toList());
+    }
+
+    // --- Analiz, Ic Ice Koleksiyon, 2D Matris ve Butce Denetimi ---
+
+    /**
+     * Ic ice kategori-gider haritasini ve 2D aylik/haftalik harcama matrisini gunceller.
+     */
+    private void analizYapilariniYenile() {
+        kategoriGiderHaritasi.clear();
+        PaketIciYardimci.matrisiSifirla(yillikHarcamaMatrisi);
+
+        List<FinansalIslem> islemler = islemDeposu.tumunuGetir();
+        int i = 0;
+        // while dongusu ornegi
+        while (i < islemler.size()) {
+            FinansalIslem islem = islemler.get(i);
+            i++;
+            if (!(islem instanceof Gider)) {
+                continue; // Gelirleri gider matrisine dahil etme (continue ornegi)
+            }
+            Gider gider = (Gider) islem;
+            String katAdi = gider.getKategori().getGorunenAd();
+            kategoriGiderHaritasi.computeIfAbsent(katAdi, k -> new ArrayList<>()).add(gider);
+
+            int ayIndeks = gider.getTarih().getMonthValue() - 1;
+            int haftaIndeks = PaketIciYardimci.haftaIndeksiBul(gider.getTarih());
+            yillikHarcamaMatrisi[ayIndeks][haftaIndeks] += gider.getTutar();
+        }
+    }
+
+    public synchronized Map<String, List<Gider>> getKategoriGiderHaritasi() {
+        Map<String, List<Gider>> kopya = new HashMap<>();
+        for (Map.Entry<String, List<Gider>> giris : kategoriGiderHaritasi.entrySet()) {
+            kopya.put(giris.getKey(), new ArrayList<>(giris.getValue()));
+        }
+        return kopya;
+    }
+
+    /**
+     * Her kategori icin toplam harcama tutarini dondurur (JavaFX PieChart ve konsol analizi icin).
+     */
+    public synchronized Map<String, Double> kategoriToplamlariniHesapla() {
+        Map<String, Double> toplamlar = new HashMap<>();
+        for (Map.Entry<String, List<Gider>> giris : kategoriGiderHaritasi.entrySet()) {
+            List<Double> tutarlar = giris.getValue().stream()
+                    .map(FinansalIslem::getTutar)
+                    .collect(Collectors.toList());
+            // Wildcard (? extends Number) kullanan generic sinif metodu
+            toplamlar.put(giris.getKey(), FinansDeposu.sayilariTopla(tutarlar));
+        }
+        return toplamlar;
+    }
+
+    /**
+     * 2D matristen 12 ayin toplam harcamalarini hesaplar (JavaFX BarChart icin).
+     */
+    public synchronized double[] aylikToplamHarcamalariGetir() {
+        double[] aylikToplam = new double[PaketIciYardimci.AY_SAYISI];
+        for (int ay = 0; ay < yillikHarcamaMatrisi.length; ay++) {
+            double toplam = 0.0;
+            for (int hafta = 0; hafta < yillikHarcamaMatrisi[ay].length; hafta++) {
+                toplam += yillikHarcamaMatrisi[ay][hafta];
+            }
+            aylikToplam[ay] = toplam;
+        }
+        return aylikToplam;
+    }
+
+    public synchronized double[][] getYillikHarcamaMatrisiKopyasi() {
+        double[][] kopya = new double[PaketIciYardimci.AY_SAYISI][PaketIciYardimci.HAFTA_SAYISI];
+        for (int ay = 0; ay < yillikHarcamaMatrisi.length; ay++) {
+            System.arraycopy(yillikHarcamaMatrisi[ay], 0, kopya[ay], 0, PaketIciYardimci.HAFTA_SAYISI);
+        }
+        return kopya;
+    }
+
+    /**
+     * Kategori limitlerini asan harcamalari denetler; uyari metinlerini dondurur.
+     */
+    public synchronized List<String> butceAsimUyarilariniKontrolEt() {
+        List<String> uyarilar = new ArrayList<>();
+        Map<String, Double> toplamlar = kategoriToplamlariniHesapla();
+        for (Kategori kat : Kategori.values()) {
+            double harcanan = toplamlar.getOrDefault(kat.getGorunenAd(), 0.0);
+            double limit = kat.getVarsayilanAylikLimit();
+            if (limit > 0 && harcanan > limit) {
+                double oran = PaketIciYardimci.butceKullanimYuzdesi(kat, harcanan);
+                uyarilar.add(String.format(
+                        "%s kategorisi aylik limiti asti! (Harcanan: %.2f TL / Limit: %.2f TL - %%%.1f)",
+                        kat.getGorunenAd(), harcanan, limit, oran
+                ));
+            }
+        }
+        return uyarilar;
+    }
+
+    /**
+     * Toplam gelir, gider ve net varlik ozetini hesaplar (Stream API).
+     */
+    public synchronized double toplamGelirHesapla() {
+        return islemDeposu.tumunuGetir().stream()
+                .filter(i -> i.getIslemTipi() == IslemTipi.GELIR)
+                .mapToDouble(FinansalIslem::netEtkiHesapla)
+                .sum();
+    }
+
+    public synchronized double toplamGiderHesapla() {
+        return islemDeposu.tumunuGetir().stream()
+                .filter(i -> i.getIslemTipi() == IslemTipi.GIDER)
+                .mapToDouble(FinansalIslem::getTutar)
+                .sum();
+    }
+
+    public synchronized double toplamNetVarlikHesapla() {
+        return hesapHaritasi.values().stream()
+                .mapToDouble(Hesap::getBakiye)
+                .sum();
+    }
+
+    /**
+     * Polimorfik koleksiyon uzerinde instanceof ile alt siniflara ozel detay raporu uretir.
+     */
+    public synchronized List<String> ozelVarlikAnaliziGetir() {
+        List<String> detaylar = new ArrayList<>();
+        for (Hesap h : hesapHaritasi.values()) {
+            if (h instanceof KrediKartiHesabi) {
+                KrediKartiHesabi kk = (KrediKartiHesabi) h;
+                detaylar.add(String.format(
+                        "%s -> Asgari Odeme: %.2f TL | Hesap Kesim: Her ayin %d. gunu | Puan: %d",
+                        kk.getHesapAdi(), kk.asgariOdemeTutariHesapla(), kk.getHesapKesimGunu(), kk.getBirikenPuan()
+                ));
+            } else if (h instanceof VadesizHesap) {
+                VadesizHesap vh = (VadesizHesap) h;
+                detaylar.add(String.format(
+                        "%s -> Maskeli IBAN: %s | Kalan Ucretsiz Havale: %d",
+                        vh.getHesapAdi(), FormatVeTarihYardimcisi.ibanMaskele(vh.getIban()),
+                        vh.getAylikUcretsizHavaleHakki()
+                ));
+            } else if (h instanceof NakitKasa) {
+                NakitKasa nk = (NakitKasa) h;
+                detaylar.add(String.format(
+                        "%s -> Konum: %s | Guvenlik Limiti: %.2f TL",
+                        nk.getHesapAdi(), nk.getKonum(), nk.getGuvenlikLimiti()
+                ));
+            }
+        }
+
+        for (FinansalIslem islem : islemDeposu.tumunuGetir()) {
+            if (islem instanceof SabitGider) {
+                SabitGider sg = (SabitGider) islem;
+                detaylar.add(String.format(
+                        "Sabit Gider [%s] -> Sonraki Odeme: %s | Hatirlatma: %s | Kalan: %s",
+                        sg.getAciklama(),
+                        FormatVeTarihYardimcisi.tarihFormatla(sg.sonrakiOdemeTarihi()),
+                        FormatVeTarihYardimcisi.tarihFormatla(sg.hatirlatmaTarihi()),
+                        sg.kalanSureOzeti()
+                ));
+            }
+        }
+        return detaylar;
+    }
+
+    // --- Raporlanabilir Metotlari ---
+
+    @Override
+    public synchronized String raporOlustur() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("========================================================\n");
+        sb.append("   KISISEL FINANS, VARLIK VE BUTCE YONETIM RAPORU\n");
+        sb.append("   Olusturma Zamani: ").append(FormatVeTarihYardimcisi.simdikiZamanDamgasi()).append("\n");
+        sb.append("========================================================\n\n");
+
+        sb.append(ozetGetir()).append("\n\n");
+
+        sb.append("--- HESAPLAR (").append(FinansDeposu.listeElemanSayisi(tumHesaplariGetir())).append(") ---\n");
+        for (String satir : FinansDeposu.raporMetinleriUret(tumHesaplariGetir())) {
+            sb.append(" * ").append(satir).append("\n");
+        }
+
+        sb.append("\n--- SON ISLEMLER ---\n");
+        List<FinansalIslem> sonIslemler = FinansDeposu.sonKayitlariGetir(siraliIslemleriGetir(1), 15);
+        for (String satir : FinansDeposu.raporMetinleriUret(sonIslemler)) {
+            sb.append(" * ").append(satir).append("\n");
+        }
+
+        sb.append("\n--- KATEGORI BAZLI HARCAMALAR ---\n");
+        for (Map.Entry<String, Double> entry : kategoriToplamlariniHesapla().entrySet()) {
+            sb.append(String.format(" * %-10s : %.2f TL\n", entry.getKey(), entry.getValue()));
+        }
+
+        List<String> uyarilar = butceAsimUyarilariniKontrolEt();
+        sb.append("\n--- BUTCE UYARILARI ---\n");
+        if (uyarilar.isEmpty()) {
+            sb.append(" * Tum kategoriler aylik butce limiti dahilindedir.\n");
+        } else {
+            for (String u : uyarilar) {
+                sb.append(" ! ").append(u).append("\n");
+            }
+        }
+        return sb.toString();
+    }
+
+    @Override
+    public synchronized String ozetGetir() {
+        return String.format(
+                "Toplam Net Varlik: %.2f TL | Toplam Gelir: %.2f TL | Toplam Gider: %.2f TL | Son Yedek: %s",
+                toplamNetVarlikHesapla(), toplamGelirHesapla(), toplamGiderHesapla(), sonYedekZamani
+        );
+    }
+
+    @Override
+    public synchronized String csvFormatinaDonustur() {
+        return String.format(
+                "OZET;%.2f;%.2f;%.2f;%d;%d",
+                toplamNetVarlikHesapla(), toplamGelirHesapla(), toplamGiderHesapla(),
+                hesapHaritasi.size(), islemDeposu.boyut()
+        );
+    }
+}
