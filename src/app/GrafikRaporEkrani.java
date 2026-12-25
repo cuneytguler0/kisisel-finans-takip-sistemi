@@ -27,7 +27,7 @@ import java.util.Map;
 
 /**
  * Harcama dagilimini PieChart ve aylik harcamalari BarChart ile gorsellestiren
- * JavaFX grafik raporu ekrani (Bonus Modulu).
+ * JavaFX grafik raporu ekrani (Bonus Modulu)
  */
 public class GrafikRaporEkrani {
     private static boolean fxBaslatildi = false;
