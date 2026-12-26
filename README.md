@@ -42,7 +42,6 @@
    ```text
    --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow
    ```
-   *(Opsiyonel olarak indirilen `javafx-*.jar` dosyalarını `--module-path` ile verip `--add-modules javafx.controls` ekleyebilirsiniz.)*
 4. `app.Main` sınıfını çalıştırın.
 
 ## Veri Dosyaları ve Kalıcılık
