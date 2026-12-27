@@ -1,7 +1,61 @@
 TUR;ID;HESAP_ID;TUTAR;TARIH;KATEGORI;ACIKLAMA;EK1;EK2;EK3;EK4;EK5;EK6;EK7;EK8
-GELIR;1001;HSP-01;32000.0;2026-12-05;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
-SABIT_GIDER;1002;HSP-01;12500.0;2026-12-07;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;11;true;3
-GIDER;1003;HSP-02;2850.0;2026-12-13;GIDA;Haftalik Market Alisverisi;Kredi Karti;Migros;true;4
-GIDER;1004;HSP-03;1450.0;2026-12-17;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
-GIDER;1005;HSP-02;3200.0;2026-12-20;EGITIM;Teknik Kitaplar ve Kurs;Kredi Karti;Kitapyurdu;true;5
-GIDER;1006;HSP-02;5600.0;2026-12-23;GIDA;Aylik Mutfak ve Yemek;Kredi Karti;CarrefourSA;true;4
+GELIR;1001;HSP-01;32000.0;2026-01-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1002;HSP-01;12500.0;2026-01-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;12;true;3
+GIDER;1003;HSP-02;4200.0;2026-01-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;Migros;true;4
+GIDER;1004;HSP-03;1800.0;2026-01-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1005;HSP-01;3100.0;2026-01-22;FATURA;Dogalgaz ve Elektrik Faturasi;Banka Karti;Baskentgaz;true;5
+GELIR;1006;HSP-01;32000.0;2026-02-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1007;HSP-01;12500.0;2026-02-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;11;true;3
+GIDER;1008;HSP-02;3600.0;2026-02-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;CarrefourSA;true;4
+GIDER;1009;HSP-03;1350.0;2026-02-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1010;HSP-02;2400.0;2026-02-22;EGITIM;Bahar Donemi Ders Kitaplari;Kredi Karti;Kitapyurdu;true;5
+GELIR;1011;HSP-01;32000.0;2026-03-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1012;HSP-01;12500.0;2026-03-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;10;true;3
+GIDER;1013;HSP-02;3900.0;2026-03-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;Migros;true;4
+GIDER;1014;HSP-03;1500.0;2026-03-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1015;HSP-02;2700.0;2026-03-22;DIGER;Bilgisayar Ekipman ve Bakim;Kredi Karti;Teknosa;false;3
+GELIR;1016;HSP-01;32500.0;2026-04-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1017;HSP-01;12500.0;2026-04-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;9;true;3
+GIDER;1018;HSP-02;4100.0;2026-04-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;CarrefourSA;true;4
+GIDER;1019;HSP-03;1200.0;2026-04-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1020;HSP-02;1950.0;2026-04-22;EGITIM;Online Java ve Yazilim Kursu;Kredi Karti;Udemy;true;5
+GELIR;1021;HSP-01;32500.0;2026-05-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1022;HSP-01;12500.0;2026-05-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;8;true;3
+GIDER;1023;HSP-02;4800.0;2026-05-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;Migros;true;4
+GIDER;1024;HSP-03;2100.0;2026-05-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1025;HSP-01;1650.0;2026-05-22;FATURA;Internet ve Elektrik Faturasi;Banka Karti;Turk Telekom;true;5
+GELIR;1026;HSP-01;34000.0;2026-06-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1027;HSP-01;12500.0;2026-06-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;7;true;3
+GIDER;1028;HSP-02;5200.0;2026-06-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;CarrefourSA;true;4
+GIDER;1029;HSP-03;1600.0;2026-06-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1030;HSP-02;3400.0;2026-06-22;DIGER;Giyim ve Kisisel Harcamalar;Kredi Karti;LCW / AVM;false;3
+GELIR;1031;HSP-01;35000.0;2026-07-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1032;HSP-01;12500.0;2026-07-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;6;true;3
+GIDER;1033;HSP-02;4400.0;2026-07-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;Migros;true;4
+GIDER;1034;HSP-03;4600.0;2026-07-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1035;HSP-02;1900.0;2026-07-22;DIGER;Sosyal Etkinlik ve Hobi;Kredi Karti;Etkinlik Merkezi;false;3
+GELIR;1036;HSP-01;35000.0;2026-08-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1037;HSP-01;12500.0;2026-08-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;5;true;3
+GIDER;1038;HSP-02;3950.0;2026-08-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;CarrefourSA;true;4
+GIDER;1039;HSP-03;1400.0;2026-08-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1040;HSP-01;1450.0;2026-08-22;FATURA;Su Elektrik ve Fiber Internet;Banka Karti;Enerjisa;true;5
+GELIR;1041;HSP-01;35000.0;2026-09-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1042;HSP-01;12500.0;2026-09-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;4;true;3
+GIDER;1043;HSP-02;4300.0;2026-09-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;Migros;true;4
+GIDER;1044;HSP-03;1750.0;2026-09-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1045;HSP-02;4600.0;2026-09-22;EGITIM;Guz Donemi Kitap ve Materyal;Kredi Karti;Kitapyurdu;true;5
+GELIR;1046;HSP-01;35000.0;2026-10-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1047;HSP-01;12500.0;2026-10-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;3;true;3
+GIDER;1048;HSP-02;4950.0;2026-10-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;CarrefourSA;true;4
+GIDER;1049;HSP-03;1650.0;2026-10-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1050;HSP-02;2200.0;2026-10-22;DIGER;Kislik Giyim ve Aksesuar;Kredi Karti;Boyner;false;3
+GELIR;1051;HSP-01;35000.0;2026-11-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1052;HSP-01;12500.0;2026-11-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;2;true;3
+GIDER;1053;HSP-02;5400.0;2026-11-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;Migros;true;4
+GIDER;1054;HSP-03;1550.0;2026-11-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1055;HSP-02;2900.0;2026-11-22;EGITIM;Sertifika ve Teknik Kitap;Kredi Karti;D&R;true;5
+GELIR;1056;HSP-01;36000.0;2026-12-02;DIGER;Aylik Maas Odemesi;Teknoloji A.S.;true;5.0;30
+SABIT_GIDER;1057;HSP-01;12500.0;2026-12-05;FATURA;Ev Kirasi ve Aidat;Otomatik Talimat;Ev Sahibi;true;5;5;1;true;3
+GIDER;1058;HSP-02;6200.0;2026-12-11;GIDA;Aylik Market ve Mutfak;Kredi Karti;CarrefourSA;true;4
+GIDER;1059;HSP-03;1450.0;2026-12-18;ULASIM;Toplu Tasima ve Akaryakit;Nakit;EGO / Istasyon;true;4
+GIDER;1060;HSP-02;3200.0;2026-12-22;EGITIM;Teknik Kitaplar ve Kurs;Kredi Karti;Kitapyurdu;true;5

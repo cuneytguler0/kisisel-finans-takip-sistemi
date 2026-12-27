@@ -158,19 +158,70 @@ public class FinansYoneticisi implements Filtrelenebilir, Raporlanabilir {
         benzersizHesapKumesi.add(nakit);
 
         LocalDate bugun = LocalDate.now();
-        islemDeposu.ekle(new Gelir(FinansalIslem.sonrakiIdUret(), "HSP-01", 32000.0,
-                bugun.minusDays(20), Kategori.DIGER, "Aylik Maas Odemesi", "Teknoloji A.S.", true, 5.0f, (short) 30));
-        islemDeposu.ekle(new SabitGider(FinansalIslem.sonrakiIdUret(), "HSP-01", 12500.0,
-                bugun.minusDays(18), Kategori.FATURA, "Ev Kirasi ve Aidat", "Otomatik Talimat", "Ev Sahibi",
-                true, (byte) 5, (byte) 5, 11, true, (short) 3));
-        islemDeposu.ekle(new Gider(FinansalIslem.sonrakiIdUret(), "HSP-02", 2850.0,
-                bugun.minusDays(12), Kategori.GIDA, "Haftalik Market Alisverisi", "Kredi Karti", "Migros", true, (byte) 4));
-        islemDeposu.ekle(new Gider(FinansalIslem.sonrakiIdUret(), "HSP-03", 1450.0,
-                bugun.minusDays(8), Kategori.ULASIM, "Toplu Tasima ve Akaryakit", "Nakit", "EGO / Istasyon", true, (byte) 4));
-        islemDeposu.ekle(new Gider(FinansalIslem.sonrakiIdUret(), "HSP-02", 3200.0,
-                bugun.minusDays(5), Kategori.EGITIM, "Teknik Kitaplar ve Kurs", "Kredi Karti", "Kitapyurdu", true, (byte) 5));
-        islemDeposu.ekle(new Gider(FinansalIslem.sonrakiIdUret(), "HSP-02", 5600.0,
-                bugun.minusDays(2), Kategori.GIDA, "Aylik Mutfak ve Yemek", "Kredi Karti", "CarrefourSA", true, (byte) 4));
+        int yil = (bugun.getMonthValue() == 12) ? bugun.getYear() : bugun.getYear() - 1;
+
+        double[] maaslar = {
+                32000.0, 32000.0, 32000.0, 32500.0, 32500.0, 34000.0,
+                35000.0, 35000.0, 35000.0, 35000.0, 35000.0, 36000.0
+        };
+        double[] gidaTutarlari = {
+                4200.0, 3600.0, 3900.0, 4100.0, 4800.0, 5200.0,
+                4400.0, 3950.0, 4300.0, 4950.0, 5400.0, 6200.0
+        };
+        double[] ulasimTutarlari = {
+                1800.0, 1350.0, 1500.0, 1200.0, 2100.0, 1600.0,
+                4600.0, 1400.0, 1750.0, 1650.0, 1550.0, 1450.0
+        };
+        Kategori[] ekKategoriler = {
+                Kategori.FATURA, Kategori.EGITIM, Kategori.DIGER, Kategori.EGITIM,
+                Kategori.FATURA, Kategori.DIGER, Kategori.DIGER, Kategori.FATURA,
+                Kategori.EGITIM, Kategori.DIGER, Kategori.EGITIM, Kategori.EGITIM
+        };
+        double[] ekTutarlar = {
+                3100.0, 2400.0, 2700.0, 1950.0, 1650.0, 3400.0,
+                1900.0, 1450.0, 4600.0, 2200.0, 2900.0, 3200.0
+        };
+        String[] ekAciklamalar = {
+                "Dogalgaz ve Elektrik Faturasi", "Bahar Donemi Ders Kitaplari",
+                "Bilgisayar Ekipman ve Bakim", "Online Java ve Yazilim Kursu",
+                "Internet ve Elektrik Faturasi", "Giyim ve Kisisel Harcamalar",
+                "Sosyal Etkinlik ve Hobi", "Su Elektrik ve Fiber Internet",
+                "Guz Donemi Kitap ve Materyal", "Kislik Giyim ve Aksesuar",
+                "Sertifika ve Teknik Kitap", "Teknik Kitaplar ve Kurs"
+        };
+        String[] ekSaticilar = {
+                "Baskentgaz", "Kitapyurdu", "Teknosa", "Udemy",
+                "Turk Telekom", "LCW / AVM", "Etkinlik Merkezi", "Enerjisa",
+                "Kitapyurdu", "Boyner", "D&R", "Kitapyurdu"
+        };
+
+        for (int ay = 1; ay <= 12; ay++) {
+            int i = ay - 1;
+
+            islemDeposu.ekle(new Gelir(FinansalIslem.sonrakiIdUret(), "HSP-01", maaslar[i],
+                    LocalDate.of(yil, ay, 2), Kategori.DIGER, "Aylik Maas Odemesi",
+                    "Teknoloji A.S.", true, 5.0f, (short) 30));
+
+            islemDeposu.ekle(new SabitGider(FinansalIslem.sonrakiIdUret(), "HSP-01", 12500.0,
+                    LocalDate.of(yil, ay, 5), Kategori.FATURA, "Ev Kirasi ve Aidat",
+                    "Otomatik Talimat", "Ev Sahibi", true, (byte) 5, (byte) 5, 13 - ay, true, (short) 3));
+
+            islemDeposu.ekle(new Gider(FinansalIslem.sonrakiIdUret(), "HSP-02", gidaTutarlari[i],
+                    LocalDate.of(yil, ay, 11), Kategori.GIDA, "Aylik Market ve Mutfak",
+                    "Kredi Karti", (ay % 2 == 0) ? "CarrefourSA" : "Migros", true, (byte) 4));
+
+            islemDeposu.ekle(new Gider(FinansalIslem.sonrakiIdUret(), "HSP-03", ulasimTutarlari[i],
+                    LocalDate.of(yil, ay, 18), Kategori.ULASIM, "Toplu Tasima ve Akaryakit",
+                    "Nakit", "EGO / Istasyon", true, (byte) 4));
+
+            boolean faturaMi = (ekKategoriler[i] == Kategori.FATURA);
+            boolean zorunluMu = (ekKategoriler[i] != Kategori.DIGER);
+            islemDeposu.ekle(new Gider(FinansalIslem.sonrakiIdUret(),
+                    faturaMi ? "HSP-01" : "HSP-02", ekTutarlar[i],
+                    LocalDate.of(yil, ay, 22), ekKategoriler[i], ekAciklamalar[i],
+                    faturaMi ? "Banka Karti" : "Kredi Karti", ekSaticilar[i],
+                    zorunluMu, (byte) (zorunluMu ? 5 : 3)));
+        }
 
         analizYapilariniYenile();
     }
