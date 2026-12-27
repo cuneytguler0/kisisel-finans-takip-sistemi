@@ -38,11 +38,6 @@
 2. JavaFX kütüphanesini ekleyin:
    - `File` -> `Project Structure` -> `Libraries` -> `+` -> `From Maven...`
    - `org.openjfx:javafx-controls:23.0.1` yazıp **Transitive dependencies** işaretliyken onaylayın.
-3. **Run/Debug Configurations** penceresinden `app.Main` için bir **Application** yapılandırması oluşturun ve **VM Options** alanına aşağıdaki parametreleri ekleyin (OpenJDK 24+ uyarılarını susturmak için):
-   ```text
-   --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow
-   ```
-4. `app.Main` sınıfını çalıştırın.
 
 ## Veri Dosyaları ve Kalıcılık
 
