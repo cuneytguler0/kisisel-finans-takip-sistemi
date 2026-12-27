@@ -6,7 +6,7 @@ Dönem     : 2026-2027 Güz
 
 1. YOUTUBE SUNUM VİDEOSU:
 
-Video Bağlantısı:
+Video Bağlantısı: https://youtu.be/22b80Jb6mn0
 
 
 2. KULLANILAN TEKNOLOJİLER VE SÜRÜMLER:
